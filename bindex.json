@@ -3,7 +3,7 @@
   "id": "org.machanism.machai:bindex-maven-plugin:1.5.0",
   "name": "org.machanism.machai:bindex-maven-plugin",
   "version": "1.5.0",
-  "description": "Bindex Maven Plugin is a Java 17 Maven plugin that brings Machai Ghostwriter Bindex workflows into Maven builds. It provides four thread-safe goals: the reactor-wide bindex goal generates Bindex metadata once for a build, bindex-per-module generates metadata separately in each Maven module, register registers reactor metadata, and register-per-module registers metadata for each module. Generation invokes the bindex Machai Act and registration invokes bindex/register. Goals receive Maven session, project, effective settings, and base-directory context and support workflow configuration files, model selection, supplemental instructions, excluded paths, a selected settings.xml server, and arbitrary action parameters. The plugin is suited to command-line usage and lifecycle-bound metadata generation and registry registration in single- and multi-module Maven projects. Model-assisted workflows can use providers configured through Machai Ghostwriter and its GenAI client; credentials should be held outside project POM files.",
+  "description": "Bindex Maven Plugin is a Java 17 Maven build-automation plugin that adapts Machai Ghostwriter workflows to generate and register software artifact metadata for semantic library indexing and GenAI-assisted application assembly. It provides four thread-safe goals with compile and runtime dependency resolution: bindex and register are reactor-wide aggregators invoked once and may run without a Maven project; bindex-per-module and register-per-module require a project and run separately in participating module contexts. Generation delegates to the bindex Machai Act; registration delegates to bindex/register and the configured Bindex registry. Maven injects the session, project when available, effective settings and base directory. Shared configuration supports workflow properties files, provider/model selection, supplemental instructions, excluded paths, Maven server credentials and arbitrary action-specific parameters. The plugin supports command-line execution and lifecycle-bound generation and registration in single-module projects, multi-module reactors and automated build pipelines. Provider execution is supplied transitively by Ghostwriter and the Machai GenAI client, supporting OpenAI, Anthropic and CodeMie, plus local Tools mode and no-op None mode. Optional provider capabilities include function tools, web search and MCP servers, depending on the configured provider and workflow. Credentials belong in user-level Maven settings or protected workflow configuration, not committed POM files. Direct dependencies include gw-maven-plugin and bindex-core 1.5.0; the effective build targets Java 17 and declares Maven core 3.8.1 as provided.",
   "authors": [
     {
       "name": "Viktor Tovstyi",
@@ -19,7 +19,9 @@
       "Maven plugin development and lifecycle integration",
       "Software artifact metadata generation",
       "Semantic library indexing",
-      "Developer tooling and metadata registration"
+      "Developer tooling and metadata registration",
+      "GenAI-assisted software artifact discovery",
+      "Maven reactor and per-module workflow orchestration"
     ],
     "languages": [
       {
@@ -28,6 +30,7 @@
       }
     ],
     "layers": [
+      "Adapters",
       "Infrastructure"
     ],
     "usageContext": [
@@ -37,7 +40,9 @@
       "Multi-module Maven reactor builds",
       "Generating Bindex metadata for Java artifacts",
       "Registering generated metadata with the Bindex registry",
-      "Ghostwriter workflows requiring Maven project and settings context"
+      "Ghostwriter workflows requiring Maven project and settings context",
+      "CI/CD metadata generation and publication",
+      "Provider-configured AI assistance for artifact documentation and indexing"
     ],
     "targetEnvironment": [
       "Java"
@@ -214,6 +219,31 @@
       ],
       "configuration": "<server>\n  <id>machai-openai</id>\n  <configuration>\n    <OPENAI_API_KEY>your-api-key</OPENAI_API_KEY>\n  </configuration>\n</server>",
       "command": "mvn org.machanism.machai:bindex-maven-plugin:1.5.0:bindex -Dgw.model=OpenAI:gpt-4o-mini -Dgenai.serverId=machai-openai"
+    },
+    {
+      "title": "Configure workflow properties and generate reactor metadata",
+      "description": "Use a project-relative Ghostwriter properties file for non-secret provider and workflow settings, Maven settings for credentials, and a fully qualified goal invocation so no plugin-prefix discovery configuration is required.",
+      "steps": [
+        "Use Java 17 or newer and Maven with access to the plugin's configured artifact repository. Maven resolves org.machanism.machai:bindex-maven-plugin:1.5.0 automatically when the fully qualified goal is invoked; a separate application installation is unnecessary.",
+        "Create gw.properties in the consuming project root using the properties content below. Set a provider/model and exclude generated files. These are workflow keys, not additional dedicated mojo parameters.",
+        "Configure the machai-openai server in user-level Maven settings.xml with OPENAI_API_KEY, as shown in the preceding example; do not put credentials in gw.properties if it is committed.",
+        "Run the command below from the consuming project root to select gw.properties and the Maven credential server.",
+        "Inspect the generated bindex.json before publication. When the registry connection and registration workflow are configured, invoke the register command to submit the metadata. Registry endpoint and authentication settings are workflow-specific, not dedicated parameters of this plugin."
+      ],
+      "configurationFile": "gw.properties",
+      "configuration": "gw.model=OpenAI:gpt-4o-mini\ngw.excludes=target/**\nGENAI_TIMEOUT=120\nMAX_OUTPUT_TOKENS=18000\n",
+      "commands": [
+        "mvn org.machanism.machai:bindex-maven-plugin:1.5.0:bindex -Dgw.config=gw.properties -Dgenai.serverId=machai-openai",
+        "mvn org.machanism.machai:bindex-maven-plugin:1.5.0:register -Dgw.config=gw.properties -Dgenai.serverId=machai-openai"
+      ],
+      "configurationPrecedence": "Workflow properties are loaded first, then selected Maven server credentials and configuration are overlaid, then plugin params are applied.",
+      "mavenInjectedContext": {
+        "basedir": "${basedir}",
+        "session": "${session}",
+        "project": "${project}",
+        "settings": "${settings}"
+      },
+      "contextExplanation": "Maven supplies these expressions unchanged as runtime-injected context. They are not literal paths to substitute while generating this metadata."
     }
   ],
   "dependencies": [
@@ -229,7 +259,7 @@
   ],
   "location": {
     "repositoryType": "Maven",
-    "repositoryUrl": "https://central.sonatype.com/artifact/org.machanism.machai/bindex-maven-plugin/1.5.0",
+    "repositoryUrl": "https://repo.maven.apache.org/maven2/",
     "coordinates": {
       "group": "org.machanism.machai",
       "artifactId": "bindex-maven-plugin",
