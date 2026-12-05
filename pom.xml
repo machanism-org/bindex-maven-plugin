@@ -17,9 +17,9 @@
 
 	<!-- @guidance: Summarize the `src/site/markdown/index.md` introduction
 	section and put this conten to the `description` tag.  -->
-	<description>Integrates Machai workflows with Maven to generate and register
-		Bindex metadata across reactor builds and individual modules, using
-		shared Ghostwriter configuration and optional GenAI assistance.</description>
+	<description>Integrates Machai Ghostwriter workflows with Maven to generate
+		and register Bindex metadata through reactor-wide and per-module goals,
+		with shared workflow configuration and optional GenAI assistance.</description>
 
 	<properties>
 		<maven.compiler.release>17</maven.compiler.release>
